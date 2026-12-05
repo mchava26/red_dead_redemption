@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Red Dead Redemption II — Wild West WebAR Poster</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%2328150d'/%3E%3Cpolygon points='32,6 39,24 58,24 43,35 49,54 32,43 15,54 21,35 6,24 25,24' fill='%23d9aa5b'/%3E%3C/svg%3E"
+    />
+
+    <!-- Authentic Wild West Display Fonts (Rye woodblock + Cinzel + Special Elite + Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600&family=Rye&family=Special+Elite&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./styles.css" />
+
+    <!-- A-Frame 1.5.0 + MindAR Image Tracking 1.2.5 (no build step, static hosting ready) -->
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+    <!-- Register Wild West 3D components & WebAR controller before <a-scene> upgrades -->
+    <script src="./app.js"></script>
+  </head>
+  <body>
+    <!-- =====================================================================
+         A-FRAME + MINDAR SCENE
+         ===================================================================== -->
+    <a-scene
+      id="ar-scene"
+      mindar-image="imageTargetSrc: ./assets/targets.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no; filterMinCF: 0.0001; filterBeta: 0.001;"
+      color-space="sRGB"
+      renderer="colorManagement: true; antialias: true; alpha: true; toneMapping: ACESFilmic; exposure: 1.15;"
+      vr-mode-ui="enabled: false"
+      device-orientation-permission-ui="enabled: false"
+      cursor="rayOrigin: mouse; fuse: false"
+      raycaster="objects: .interactive-target; far: 25"
+    >
+      <a-assets timeout="20000">
+        <img id="poster-texture" src="./assets/poster.jpg" crossorigin="anonymous" />
+        <img id="wolf-deer-texture" src="./assets/wolf_deer.jpg" crossorigin="anonymous" />
+        <a-asset-item id="jd-bottle-asset" src="./assets/models/jd_bottle.glb"></a-asset-item>
+        <a-asset-item id="revolver-asset" src="./assets/models/38_special_revolver.glb"></a-asset-item>
+      </a-assets>
+
+      <!-- Rich Golden-Hour Wild West Lighting Rig (makes metallic .glb steel & whiskey glass shine) -->
+      <a-entity light="type: hemisphere; color: #ffe4b8; groundColor: #4a2414; intensity: 1.35"></a-entity>
+      <a-entity light="type: ambient; color: #ffdfb8; intensity: 0.65"></a-entity>
+      <a-entity
+        light="type: directional; color: #ffd08a; intensity: 1.85"
+        position="1.4 2.0 2.6"
+      ></a-entity>
+      <a-entity
+        light="type: directional; color: #fff2dc; intensity: 0.95"
+        position="-0.8 0.4 3.0"
+      ></a-entity>
+      <a-entity
+        light="type: directional; color: #8da6dc; intensity: 0.7"
+        position="-1.8 -0.9 1.6"
+      ></a-entity>
+
+      <!-- Camera -->
+      <a-camera
+        id="ar-camera"
+        position="0 0 0"
+        look-controls="enabled: false"
+        wasd-controls="enabled: false"
+      ></a-camera>
+
+      <!-- Live MindAR Tracked Image Target (targetIndex 0 = assets/targets.mind) -->
+      <a-entity id="poster-target" mindar-image-target="targetIndex: 0"></a-entity>
+
+      <!-- Interactive 3D Poster Preview Stage (for testing & showcasing without camera) -->
+      <a-entity id="preview-stage" position="0 0 -2.15" visible="false" rdr-preview-orbit>
+        <a-plane
+          id="preview-poster-plane"
+          width="1"
+          height="1.4949"
+          position="0 0 -0.006"
+          material="src: #poster-texture; roughness: 0.88; metalness: 0.04; shader: standard"
+        ></a-plane>
+      </a-entity>
+
+      <!--
+        Shared 3-Tier Wild West AR Content Root.
+        Dynamically mounted to #poster-target (Live AR) or #preview-stage (3D Preview),
+        and scaled cleanly to 1/3 vertical bands of the detected poster aspect ratio.
+      -->
+      <a-entity id="poster-content-root" visible="false">
+        <!-- Rustic Ranch Timber Frame, Iron Corner Brackets, Sheriff Stars & Flickering Lanterns -->
+        <a-entity id="poster-frame-entity" rdr-poster-frame></a-entity>
+
+        <!-- TIER 1 (Top 1/3): Wild West Saloon Bar Shelf, Barrel & Interactive JD Whiskey Bottle GLB -->
+        <a-entity id="tier-bar" position="0 0.4983 0">
+          <a-entity id="bar-model-container" rdr-bar-tier></a-entity>
+        </a-entity>
+
+        <!-- TIER 2 (Middle 1/3): Outlaw .38 Special Revolver GLB & Brass Cartridge Rack -->
+        <a-entity id="tier-revolver" position="0 0 0">
+          <a-entity id="revolver-model-container" rdr-revolver-tier></a-entity>
+        </a-entity>
+
+        <!-- TIER 3 (Bottom 1/3): Deer vs. Wolf Honor Image Shadowbox Shrine -->
+        <a-entity id="tier-wolf-deer" position="0 -0.4983 0">
+          <a-entity id="wolf-deer-model-container" rdr-wolf-deer-tier></a-entity>
+        </a-entity>
+      </a-entity>
+    </a-scene>
+
+    <!-- =====================================================================
+         WILD WEST HANDBILL LAUNCH OVERLAY (Unlocks Mobile Camera & Audio)
+         ===================================================================== -->
+    <div id="launch-overlay" class="overlay-screen">
+      <div class="launch-card wanted-poster">
+        <span class="rivet tl"></span>
+        <span class="rivet tr"></span>
+        <span class="rivet bl"></span>
+        <span class="rivet br"></span>
+
+        <div class="western-badge">★ 1899 FRONTIER WEBAR EDITION ★</div>
+        <h1 class="launch-title">Red Dead Redemption II</h1>
+        <div class="western-divider">
+          <span class="div-line"></span>
+          <span class="div-star">✦</span>
+          <span class="div-line"></span>
+        </div>
+
+        <p class="launch-subtitle">
+          Aim your spyglass at the wanted poster to summon three stacked Wild West relics — tap the
+          <strong>Saloon Whiskey</strong>, <strong>.38 Revolver</strong>, or
+          <strong>Deer &amp; Wolf</strong> shrine to trigger each cinematic tale.
+        </p>
+
+        <div class="poster-meta-grid">
+          <div class="meta-chip">
+            <span class="meta-label">Poster Ratio</span>
+            <span id="meta-aspect-value" class="meta-value">Measuring…</span>
+          </div>
+          <div class="meta-chip">
+            <span class="meta-label">MindAR Target</span>
+            <span id="meta-target-value" class="meta-value">assets/targets.mind</span>
+          </div>
+        </div>
+
+        <div class="tier-legend">
+          <div class="legend-row">
+            <span class="tier-num">I</span>
+            <span><strong>Top Tier:</strong> Smithfield's Saloon Shelf &amp; Whiskey Bottle</span>
+          </div>
+          <div class="legend-row">
+            <span class="tier-num">II</span>
+            <span><strong>Middle Tier:</strong> Outlaw .38 Special Revolver &amp; Brass Shells</span>
+          </div>
+          <div class="legend-row">
+            <span class="tier-num">III</span>
+            <span><strong>Bottom Tier:</strong> High &amp; Low Honor — Deer vs. Wolf Shrine</span>
+          </div>
+        </div>
+
+        <div class="launch-actions">
+          <button id="btn-start-ar" class="btn-primary" type="button">
+            ★ Draw Camera — Launch Live AR ★
+          </button>
+          <button id="btn-start-preview" class="btn-secondary" type="button">
+            Inspect 3D Poster in Saloon Preview
+          </button>
+        </div>
+
+        <p id="launch-hint" class="launch-hint">
+          No build tools • Drop-in MP4 clips • Mobile HTTPS &amp; Desktop ready
+        </p>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MISSING TARGETS.MIND SETUP MODAL
+         ===================================================================== -->
+    <div id="mind-setup-modal" class="overlay-screen hidden" role="dialog" aria-modal="true">
+      <div class="launch-card wanted-poster compact-card">
+        <span class="rivet tl"></span>
+        <span class="rivet tr"></span>
+        <span class="rivet bl"></span>
+        <span class="rivet br"></span>
+
+        <div class="western-badge">★ TELEGRAPH DISPATCH ★</div>
+        <h2 class="modal-title">Compile <code>assets/targets.mind</code></h2>
+        <p class="launch-subtitle">
+          Your RDR2 poster is loaded at <code>assets/poster.jpg</code>, but
+          <code>assets/targets.mind</code> has not been compiled yet:
+        </p>
+        <ol class="setup-steps">
+          <li>
+            Open the free
+            <a
+              href="https://hiukim.github.io/mind-ar-js-doc/tools/compile"
+              target="_blank"
+              rel="noopener noreferrer"
+              >MindAR Image Target Compiler</a
+            >
+            and drop in <code>assets/poster.jpg</code>.
+          </li>
+          <li>Click <strong>Start</strong>, then click <strong>Download compiled</strong>.</li>
+          <li>
+            Save the file as <code>assets/targets.mind</code> and reload to track the poster live.
+          </li>
+        </ol>
+        <div class="launch-actions">
+          <button id="btn-modal-preview" class="btn-primary" type="button">
+            ★ Open 3D Saloon Preview Right Now ★
+          </button>
+          <button id="btn-modal-close" class="btn-secondary" type="button">Back to Handbill</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         ACTIVE WILD WEST HUD
+         ===================================================================== -->
+    <div id="ar-hud" class="ar-hud hidden">
+      <header class="hud-top">
+        <div id="tracking-pill" class="status-pill searching">
+          <span class="status-dot"></span>
+          <span id="tracking-text">Scouting for poster…</span>
+        </div>
+
+        <div class="hud-top-actions">
+          <button
+            id="btn-sim-tracking"
+            class="hud-mini-btn hidden"
+            type="button"
+            title="Test targetLost / targetFound video pause behavior"
+          >
+            Simulate Target Lost
+          </button>
+        </div>
+      </header>
+
+      <!-- Western Brass Viewfinder Guide (Live AR scanning state) -->
+      <div id="scan-reticle" class="scan-reticle hidden">
+        <div class="reticle-box">
+          <span class="corner tl"></span>
+          <span class="corner tr"></span>
+          <span class="corner bl"></span>
+          <span class="corner br"></span>
+          <p class="reticle-label">★ Line Up the RDR2 Poster ★</p>
+        </div>
+      </div>
+
+      <!-- Hover / Tap Toast -->
+      <div id="interaction-toast" class="interaction-toast hidden" aria-live="polite"></div>
+    </div>
+
+    <!-- =====================================================================
+         FRONTIER PICTURE-SHOW VIDEO OVERLAY
+         ===================================================================== -->
+    <div id="video-overlay" class="video-overlay hidden" role="dialog" aria-modal="true">
+      <div class="video-modal">
+        <div class="video-header">
+          <div>
+            <span id="video-tier-badge" class="video-tier-badge">★ TIER I • TOP</span>
+            <h2 id="video-title" class="video-title">Valentine Saloon Bar</h2>
+          </div>
+          <button id="btn-close-video" class="btn-close-poster" type="button">
+            ✕ Back to Poster
+          </button>
+        </div>
+
+        <div class="video-stage">
+          <video
+            id="video-bar"
+            class="scene-video hidden"
+            playsinline
+            webkit-playsinline
+            preload="none"
+          ></video>
+          <video
+            id="video-revolver"
+            class="scene-video hidden"
+            playsinline
+            webkit-playsinline
+            preload="none"
+          ></video>
+          <video
+            id="video-ending"
+            class="scene-video hidden"
+            playsinline
+            webkit-playsinline
+            preload="none"
+          ></video>
+
+          <canvas
+            id="preview-video-canvas"
+            class="preview-video-canvas hidden"
+            width="960"
+            height="540"
+          ></canvas>
+
+          <div id="target-lost-banner" class="stage-banner hidden">
+            <p class="stage-banner-title">★ Poster Trail Lost ★</p>
+            <p class="stage-banner-sub">Point your camera back at the poster to resume the reel.</p>
+          </div>
+
+          <div id="target-resume-banner" class="stage-banner hidden">
+            <p class="stage-banner-title">★ Poster Back in Sight ★</p>
+            <button id="btn-resume-video" class="btn-primary btn-compact" type="button">
+              ▶ Resume Scene
+            </button>
+          </div>
+
+          <div id="sample-video-pill" class="sample-video-pill hidden"></div>
+        </div>
+
+        <div class="video-controls">
+          <div class="video-control-left">
+            <button id="btn-play-pause" class="ctrl-btn" type="button">❚❚ Pause</button>
+            <button id="btn-replay" class="ctrl-btn" type="button">↺ Replay</button>
+            <button id="btn-mute" class="ctrl-btn" type="button">🔊 Audio On</button>
+          </div>
+          <div class="video-progress-wrap">
+            <div class="video-progress-track">
+              <div id="video-progress-fill" class="video-progress-fill"></div>
+            </div>
+            <span id="video-time-label" class="video-time-label">0:00 / 0:00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

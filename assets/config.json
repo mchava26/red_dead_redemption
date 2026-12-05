@@ -1,0 +1,16 @@
+{
+  "posterSrc": "./assets/poster.jpg",
+  "wolfDeerImageSrc": "./assets/wolf_deer.jpg",
+  "targetMindSrc": "./assets/targets.mind",
+  "fallbackAspectRatio": 1.4949,
+  "videos": {
+    "bar": "./assets/videos/bar_scene.mp4",
+    "revolver": "./assets/videos/gunfight.mp4",
+    "ending": "./assets/videos/arthur_ending.mp4"
+  },
+  "customModels": {
+    "barBottle": "./assets/models/jd_bottle.glb",
+    "revolver": "./assets/models/38_special_revolver.glb",
+    "wolfDeer": null
+  }
+}
